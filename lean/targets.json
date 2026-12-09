@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-215159-C6CF-AraiAdvantageQuantumNonSimulability",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $H=H_A\\otimes H_B$ for finite-dimensional complex Hilbert spaces of positive dimensions. A binary dual-operator-valued measurement (DOVM) $M=\\{M_1,M_2\\}$ on $H$ is a pair of Hermitian block-positive effects with $M_1+M_2=I_H$. Block positivity means that the quadratic form is nonnegative on every product vector $a\\otimes b$.\n\nThe measurement is advantage quantum (AQ) if at least one outcome $i$ satisfies\n$$\n\\lambda_{\\min}(M_i)<0,\\qquad\n1+\\lambda_{\\min}(M_i)<\\lambda_{\\max}(M_i)<1.\n$$\nThe thesis defines $D(M)$ as the set of positive semidefinite operators $\\rho$ with $\\operatorname{Tr}(\\rho M_i)\\ge 0$ for both outcomes. Write $D_1(M)=\\{\\rho\\in D(M):\\operatorname{Tr}\\rho=1\\}$ for its density matrices.\n\nIs every AQ DOVM impossible to simulate on finitely many copies? The formal target asserts that for every AQ DOVM and every $n\\in\\mathbb N$, there is no binary POVM $N=\\{N_1,N_2\\}$ on $H^{\\otimes n}$ satisfying\n$$\n\\operatorname{Tr}(\\rho^{\\otimes n}N_i)=\\operatorname{Tr}(\\rho M_i)\n\\qquad\\text{for all }\\rho\\in D_1(M)\\text{ and }i\\in\\{1,2\\}.\n$$\nA POVM has positive semidefinite effects summing to $I_{H^{\\otimes n}}$. The same $N$ must work for all domain states. This target also rules out simulation on $D(M)$ as in Definition 3.2.10, since agreement on $D(M)$ implies agreement on $D_1(M)$.",
+          "title": "Arai’s question on finite-copy quantum simulation of advantage-quantum measurements",
+          "value": "Arai proved the corresponding impossibility for beyond-quantum measurements. The AQ question asks whether exact finite-copy simulation also fails for this class, whose advantage in the thesis concerns minimum-error state discrimination."
+        },
+        "zh": {
+          "statement": "设 $H=H_A\\otimes H_B$，其中 $H_A,H_B$ 为正维有限维复希尔伯特空间。$H$ 上的二结果对偶算子值测量（DOVM）$M=\\{M_1,M_2\\}$ 由两个厄米、块正的效应组成，并满足 $M_1+M_2=I_H$。块正指效应的二次型在每个乘积向量 $a\\otimes b$ 上均非负。\n\n如果至少一个结果 $i$ 满足\n$$\n\\lambda_{\\min}(M_i)<0,\\qquad\n1+\\lambda_{\\min}(M_i)<\\lambda_{\\max}(M_i)<1,\n$$\n则称 $M$ 为优势量子（AQ）测量。论文将 $D(M)$ 定义为对两个结果均满足 $\\operatorname{Tr}(\\rho M_i)\\ge 0$ 的半正定算子 $\\rho$ 的集合。记 $D_1(M)=\\{\\rho\\in D(M):\\operatorname{Tr}\\rho=1\\}$ 为其中的密度算子集合。\n\n是否每个 AQ DOVM 都无法用有限个副本模拟？形式化目标断言，对任意 AQ DOVM 和任意 $n\\in\\mathbb N$，在 $H^{\\otimes n}$ 上不存在二结果正算子值测量（POVM）$N=\\{N_1,N_2\\}$ 满足\n$$\n\\operatorname{Tr}(\\rho^{\\otimes n}N_i)=\\operatorname{Tr}(\\rho M_i)\n\\qquad\\text{对所有 }\\rho\\in D_1(M)\\text{ 和 }i\\in\\{1,2\\}.\n$$\nPOVM 的各效应均为半正定，且总和为 $I_{H^{\\otimes n}}$。所有定义域内的状态必须共用同一个 $N$。由于在 $D(M)$ 上成立的等式也在 $D_1(M)$ 上成立，该目标也排除了论文定义 3.2.10 中在整个 $D(M)$ 上的模拟。",
+          "title": "Arai 的优势量子测量有限副本模拟问题",
+          "value": "Arai 已证明超量子（BQ）测量无法进行这种模拟。AQ 类在论文中的优势体现在最小错误态判别，本题问该类测量是否也无法用有限个副本精确模拟。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Hayato Arai"
+        ],
+        "locator": "§5.2, “Open Problems”, Theme B, printed p. 76 (PDF p. 81), the paragraph ending “This is an open problem.”",
+        "path": "README.md",
+        "prior_credit": "Arai posed the AQ question in §5.2 and proved the BQ case in Theorem 3.2.11. The TrureTuring team proved the AQ statement using only trace-one domain states in D5.S3.Quantum.Measurement.AdvantageQuantumNonSimulability.result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+        "revision": "a15c8900482368733bb22640d4d12353a12218cd",
+        "sha256": "578ffdc71916bb5e27ad7113380efe96d401e7b5971b178a0c951f5860479ccc"
+      },
+      "state": "preparing",
+      "target_digest": "c74db09616c504af0c5a72a7c52d2464783f884cc16a801aa3c098cfc3c64e4a"
+    }
+  }
 }
