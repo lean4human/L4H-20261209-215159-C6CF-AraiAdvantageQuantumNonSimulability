@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Dimension one is admitted, with block positivity implying ordinary positivity when either factor has dimension one. Dimension zero is excluded.",
+      "clause": "dimensions",
+      "conclusion": "The target tests every matrix E on the specified bipartite space under the DOVM and AQ hypotheses.",
+      "definitions": "Product orthonormal bases identify the finite complex tensor product with vectors indexed by Fin dA × Fin dB.",
+      "dependencies": "Mathlib finite matrix indices, complex scalar arithmetic and the product basis implement the bipartite Hilbert space.",
+      "hypotheses": "Both local dimensions are at least one, so the finite product index is nonempty and the spectral extrema exist.",
+      "nonvacuity": "The pair of dimension two spaces exists and contains both product vectors and entangled vectors.",
+      "quantifiers": "Every positive pair of natural dimensions is universally quantified before the matrix E and measurement hypotheses.",
+      "scope_and_credit": "Example 2.2.9 and §2.3.2 introduce the finite quantum systems and their bipartite composition before Theme B.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero product vectors give zero expectation. The definition admits zero effects and positive semidefinite effects as ordinary DOVMs.",
+      "clause": "binary-dovm",
+      "conclusion": "IsDovm tests both the selected matrix and its complement, with normalization built into binaryEffect.",
+      "definitions": "The family ![E, 1 - E] represents every ordered pair summing to identity. The star dot product with mulVec is the product-vector quadratic form.",
+      "dependencies": "Equation (2.33) defines the separable cone from local positive cones. Rank-one product projectors generate it, giving the block positivity test.",
+      "hypotheses": "Each effect is Hermitian and its product-vector pairing is nonnegative. These conditions express membership in the dual of the separable cone.",
+      "nonvacuity": "E = 1/2 I gives two positive semidefinite effects and hence a DOVM. Product vectors span the space.",
+      "quantifiers": "The two outcome indices run over Fin 2, and the quadratic form tests every complex vector in each local space.",
+      "scope_and_credit": "Arai defines DOVM(A; B) in Eq. (3.15), printed page 39, using measurements on the separable cone.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The equality λmax = 1 belongs outside AQ, as does λmax = 1 + λmin. A nonnegative minimum fails the AQ test.",
+      "clause": "aq-spectrum",
+      "conclusion": "The Lean predicate exactly imposes the negative minimum and the strict lower and upper bounds on the maximum of the same effect.",
+      "definitions": "The infimum and supremum of the range of the Hermitian eigenvalues are respectively the least and greatest eigenvalues on a nonempty finite index.",
+      "dependencies": "The definitions use Mathlib Hermitian eigenvalues and real infimum and supremum of their finite range.",
+      "hypotheses": "IsDovm supplies Hermiticity for both effects and the positive local dimensions guarantee a nonempty spectrum.",
+      "nonvacuity": "On equal two-dimensional local spaces, E = 3/4 times the swap has extrema -3/4 and 3/4. Its product-vector form is 3/4 |⟨a,b⟩|² and I-E is positive, so AQ is inhabited.",
+      "quantifiers": "There exists one index i in Fin 2 for which all three strict inequalities hold simultaneously.",
+      "scope_and_credit": "Definition 3.2.2 on printed page 40 gives these inequalities. BQ and NAQ use the separate inequalities in Definitions 3.2.1 and 3.2.3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero traces of individual outcomes are allowed. The zero matrix belongs to D(M) and is excluded by the trace-one condition.",
+      "clause": "measurement-domain",
+      "conclusion": "For Hermitian factors the trace of their product is real by cyclicity, so the nonnegative real-part test agrees with the paper.",
+      "definitions": "PosSemidef gives a Hermitian positive semidefinite matrix. Trace equal to one selects density operators. The final conjunct is the domain half-space test.",
+      "dependencies": "Definitions 3.2.8 and 3.2.9 and Eqs. (3.18) and (3.19) give D(M). Equation (2.20) gives the quantum density normalization.",
+      "hypotheses": "The original domain uses positivity and two nonnegative traces. The frozen target expressly selects the trace-one part.",
+      "nonvacuity": "Every normalized product rank-one projector lies in D_1(M) by block positivity of both effects. Positive local dimensions provide such vectors.",
+      "quantifiers": "The domain predicate ranges over all complex matrices on the bipartite index and tests every outcome i.",
+      "scope_and_credit": "The trace-one specialization is explicit in the frozen manuscript and fixed TrureTuring claim, while the domain cone is due to Arai.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For n = 1 the basis index gives one copy. For n = 0 the empty product yields the one-dimensional identity state.",
+      "clause": "simulation",
+      "conclusion": "QuantumSimulable equates the two real trace pairings for every such state and outcome. Hermiticity makes these traces real.",
+      "definitions": "AraiAQ.copyState uses the product of n matrix entries on the function index, exactly the matrix of the tensor power in the product basis. IsPOVM requires positive effects summing to identity.",
+      "dependencies": "Mathlib matrix products, traces, finite products and the positive-semidefinite predicate express the probability identity in Eq. (3.20). Equation (2.21) defines POVMs.",
+      "hypotheses": "Any joint binary POVM is allowed and its equality is required for every state satisfying InMeasurementDomain and both outcomes.",
+      "nonvacuity": "The simulator candidate space is inhabited, for example two effects equal to half identity, so the condition to test is simultaneous exact agreement over the domain.",
+      "quantifiers": "For fixed E and n the existential quantifier selects a single outcome-indexed N before the universal ρ and i quantifiers.",
+      "scope_and_credit": "Definition 3.2.10 on printed page 43 requires a common POVM reproducing every unknown domain state exactly. The frozen target uses its normalized subset.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The natural copy count includes zero. Impossibility at each natural n in particular implies impossibility at each positive finite count.",
+      "clause": "universal-non-simulability",
+      "conclusion": "If a POVM agreed throughout D(M), restriction would supply the same POVM throughout D_1(M). The frozen universal negation therefore implies the Theme B impossibility.",
+      "definitions": "Negating QuantumSimulable means the nonexistence of a fixed binary POVM with the prescribed exact equality throughout D_1(M).",
+      "dependencies": "The final declaration depends on all target definitions. The fixed result at lines 226–242 proves claim with the same quantifier order and direction.",
+      "hypotheses": "The antecedents are exactly IsDovm and IsAdvantageQuantum, together with the two positive dimension bounds.",
+      "nonvacuity": "The normalized domain contains product states, and AQ has concrete examples in two-by-two dimensions. The universal negation is substantive.",
+      "quantifiers": "The claim universally quantifies positive local dimensions, all binary DOVMs satisfying AQ, and every natural copy count n.",
+      "scope_and_credit": "Arai poses AQ as open in §5.2 Theme B, lines 3458–3462. Theorem 3.2.11 settles BQ. The fixed TrureTuring result supplies the AQ answer.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For n = 0 the function type Fin 0 → ι has exactly one element and the tensor power is a scalar identity state.",
+      "clause": "trace-and-zero-copy",
+      "conclusion": "Taking the real part preserves each equality of trace pairings. The empty product gives the conventional zero-copy matrix entry one.",
+      "definitions": "For Hermitian A and B, conjugating Tr(AB) gives Tr(BA), which equals Tr(AB) by cyclicity. Tensor powers of Hermitian matrices are Hermitian.",
+      "dependencies": "The product representation and real trace function in the frozen Lean target express these conventions directly with Mathlib.",
+      "hypotheses": "The DOVM effects are Hermitian and both density states and POVM effects are positive semidefinite, hence Hermitian.",
+      "nonvacuity": "There are domain density operators in positive local dimensions and the zero-copy convention defines a legitimate singleton matrix space.",
+      "quantifiers": "The same exact trace equalities hold under the universal state and result quantifiers for every natural number n, including zero.",
+      "scope_and_credit": "The original thesis discusses exact finite n in §3.2.3. The explicit inclusion of zero and normalized states follows the registered fixed TrureTuring declaration.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7f41f284b307a8e947224a37113c9862bf6b18876dd4b425d9d97f6595d69633",
+  "repository": "lean4human/L4H-20261209-215159-C6CF-AraiAdvantageQuantumNonSimulability",
+  "reviewer_operation": "site-review-MkYw28CygrGK5htqZdxRBIgswScmkOnBQoPvXqrVr58",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The complete Theme B question was checked against §5.2 and Definitions 3.2.2 and 3.2.8–3.2.10, Eq. (3.15), Eq. (2.33) and the standard quantum POVM definition in Eq. (2.21). All quantifiers, both outcome conditions, strict spectral inequalities, state domain and exact simulation identity appear in the frozen manuscript and target. The normalized domain restriction is explicit and strengthens the impossibility. The paper proves BQ separately and poses AQ as open. The fixed upstream AQ claim supplies the same universal negation.",
+  "source_digest": "578ffdc71916bb5e27ad7113380efe96d401e7b5971b178a0c951f5860479ccc",
+  "target_id": "proposition"
+}
