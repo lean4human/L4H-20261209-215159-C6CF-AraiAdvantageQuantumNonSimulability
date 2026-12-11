@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $H=H_A\\otimes H_B$ for finite-dimensional complex Hilbert spaces of positive dimensions.",
+      "id": "dimensions",
+      "lean_fragment": "∀ dA dB : ℕ, 1 ≤ dA → 1 ≤ dB → ∀ E : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ,",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A binary dual-operator-valued measurement (DOVM) $M=\\{M_1,M_2\\}$ on $H$ is a pair of Hermitian block-positive effects with $M_1+M_2=I_H$. Block positivity means that the quadratic form is nonnegative on every product vector $a\\otimes b$.",
+      "id": "binary-dovm",
+      "lean_fragment": "noncomputable def AraiAQ.binaryEffect {dA dB : ℕ}\n    (E : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (i : Fin 2) :\n    Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ :=\n  ![E, 1 - E] i\n\ndef AraiAQ.blockPositive {dA dB : ℕ}\n    (E : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) : Prop :=\n  ∀ (a : Fin dA → ℂ) (b : Fin dB → ℂ),\n    0 ≤ RCLike.re\n      (dotProduct (star (fun ij : Fin dA × Fin dB => a ij.1 * b ij.2))\n        (Matrix.mulVec E (fun ij : Fin dA × Fin dB => a ij.1 * b ij.2)))\n\ndef AraiAQ.IsDovm {dA dB : ℕ}\n    (E : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) : Prop :=\n  ∀ i, (AraiAQ.binaryEffect E i).IsHermitian ∧ AraiAQ.blockPositive (AraiAQ.binaryEffect E i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The measurement is advantage quantum (AQ) if at least one outcome $i$ satisfies\n$$\n\\lambda_{\\min}(M_i)<0,\\qquad\n1+\\lambda_{\\min}(M_i)<\\lambda_{\\max}(M_i)<1.\n$$",
+      "id": "aq-spectrum",
+      "lean_fragment": "noncomputable def AraiAQ.leastEigenvalue {ι : Type*} [Fintype ι] [DecidableEq ι]\n    {A : Matrix ι ι ℂ} (hA : A.IsHermitian) : ℝ :=\n  sInf (Set.range hA.eigenvalues)\n\nnoncomputable def AraiAQ.greatestEigenvalue {ι : Type*} [Fintype ι] [DecidableEq ι]\n    {A : Matrix ι ι ℂ} (hA : A.IsHermitian) : ℝ :=\n  sSup (Set.range hA.eigenvalues)\n\ndef AraiAQ.IsAdvantageQuantum {dA dB : ℕ}\n    (E : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (hE : AraiAQ.IsDovm E) : Prop :=\n  ∃ i, AraiAQ.leastEigenvalue (hE i).1 < 0 ∧\n    1 + AraiAQ.leastEigenvalue (hE i).1 < AraiAQ.greatestEigenvalue (hE i).1 ∧\n    AraiAQ.greatestEigenvalue (hE i).1 < 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The thesis defines $D(M)$ as the set of positive semidefinite operators $\\rho$ with $\\operatorname{Tr}(\\rho M_i)\\ge 0$ for both outcomes. Write $D_1(M)=\\{\\rho\\in D(M):\\operatorname{Tr}\\rho=1\\}$ for its density matrices.",
+      "id": "measurement-domain",
+      "lean_fragment": "def AraiAQ.InMeasurementDomain {dA dB : ℕ}\n    (E ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) : Prop :=\n  ρ.PosSemidef ∧ trace ρ = 1 ∧ ∀ i, 0 ≤ (trace (ρ * AraiAQ.binaryEffect E i)).re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is every AQ DOVM impossible to simulate on finitely many copies? The formal target asserts that for every AQ DOVM and every $n\\in\\mathbb N$, there is no binary POVM $N=\\{N_1,N_2\\}$ on $H^{\\otimes n}$ satisfying\n$$\n\\operatorname{Tr}(\\rho^{\\otimes n}N_i)=\\operatorname{Tr}(\\rho M_i)\n\\qquad\\text{for all }\\rho\\in D_1(M)\\text{ and }i\\in\\{1,2\\}.\n$$\nA POVM has positive semidefinite effects summing to $I_{H^{\\otimes n}}$. The same $N$ must work for all domain states.",
+      "id": "simulation",
+      "lean_fragment": "noncomputable def AraiAQ.copyState {ι : Type*} (n : ℕ) (ρ : Matrix ι ι ℂ) :\n    Matrix (Fin n → ι) (Fin n → ι) ℂ :=\n  fun x y => ∏ k : Fin n, ρ (x k) (y k)\n\ndef AraiAQ.IsPOVM {ι : Type} [Fintype ι] [DecidableEq ι]\n    (N : Fin 2 → Matrix ι ι ℂ) : Prop :=\n  (∀ i, (N i).PosSemidef) ∧ ∑ i, N i = 1\n\ndef AraiAQ.QuantumSimulable {dA dB : ℕ}\n    (E : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (n : ℕ) : Prop :=\n  ∃ N : Fin 2 → Matrix (Fin n → Fin dA × Fin dB) (Fin n → Fin dA × Fin dB) ℂ,\n    AraiAQ.IsPOVM N ∧ ∀ ρ, AraiAQ.InMeasurementDomain E ρ →\n      ∀ i, (trace (AraiAQ.copyState n ρ * N i)).re = (trace (ρ * AraiAQ.binaryEffect E i)).re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "This target also rules out simulation on $D(M)$ as in Definition 3.2.10, since agreement on $D(M)$ implies agreement on $D_1(M)$.",
+      "id": "universal-non-simulability",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ dA dB : ℕ, 1 ≤ dA → 1 ≤ dB → ∀ E : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ,\n    ∀ hE : AraiAQ.IsDovm E, AraiAQ.IsAdvantageQuantum E hE → ∀ n : ℕ, ¬ AraiAQ.QuantumSimulable E n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Both local dimensions are positive. The AQ inequalities concern the smallest and largest eigenvalues of a single effect. The equality uses exact probabilities for both outcomes. Lean takes the real part of each trace pairing, which is real for these Hermitian factors, and includes $n=0$ as the empty tensor product.",
+      "id": "trace-and-zero-copy",
+      "lean_fragment": "noncomputable def AraiAQ.copyState {ι : Type*} (n : ℕ) (ρ : Matrix ι ι ℂ) :\n    Matrix (Fin n → ι) (Fin n → ι) ℂ :=\n  fun x y => ∏ k : Fin n, ρ (x k) (y k)\n\ndef AraiAQ.IsPOVM {ι : Type} [Fintype ι] [DecidableEq ι]\n    (N : Fin 2 → Matrix ι ι ℂ) : Prop :=\n  (∀ i, (N i).PosSemidef) ∧ ∑ i, N i = 1\n\ndef AraiAQ.QuantumSimulable {dA dB : ℕ}\n    (E : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (n : ℕ) : Prop :=\n  ∃ N : Fin 2 → Matrix (Fin n → Fin dA × Fin dB) (Fin n → Fin dA × Fin dB) ℂ,\n    AraiAQ.IsPOVM N ∧ ∀ ρ, AraiAQ.InMeasurementDomain E ρ →\n      ∀ i, (trace (AraiAQ.copyState n ρ * N i)).re = (trace (ρ * AraiAQ.binaryEffect E i)).re",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-a15c8900482368733bb22640d4d12353a12218cd",
+  "reading": {
+    "en": {
+      "contribution": "The frozen statement formalizes absence of a single exact binary POVM on any finite tensor power for all trace-one domain states and both outcomes. This stronger obstruction implies the original full-domain impossibility.",
+      "credit": "Hayato Arai posed the AQ question in §5.2 of arXiv:2302.12361v1, published in February 2023, and proved BQ non-simulability in Theorem 3.2.11. TrureTuring supplies the later Lean result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+      "motivation": "Arai classified binary dual-operator-valued measurements by their spectral bounds and proved impossibility of finite-copy simulation for BQ measurements. Theme B asks whether AQ measurements share this impossibility.",
+      "statement": "Let $H=H_A\\otimes H_B$ for finite-dimensional complex Hilbert spaces of positive dimensions. A binary dual-operator-valued measurement (DOVM) $M=\\{M_1,M_2\\}$ on $H$ is a pair of Hermitian block-positive effects with $M_1+M_2=I_H$. Block positivity means that the quadratic form is nonnegative on every product vector $a\\otimes b$.\n\nThe measurement is advantage quantum (AQ) if at least one outcome $i$ satisfies\n$$\n\\lambda_{\\min}(M_i)<0,\\qquad\n1+\\lambda_{\\min}(M_i)<\\lambda_{\\max}(M_i)<1.\n$$\nThe thesis defines $D(M)$ as the set of positive semidefinite operators $\\rho$ with $\\operatorname{Tr}(\\rho M_i)\\ge 0$ for both outcomes. Write $D_1(M)=\\{\\rho\\in D(M):\\operatorname{Tr}\\rho=1\\}$ for its density matrices.\n\nIs every AQ DOVM impossible to simulate on finitely many copies? The formal target asserts that for every AQ DOVM and every $n\\in\\mathbb N$, there is no binary POVM $N=\\{N_1,N_2\\}$ on $H^{\\otimes n}$ satisfying\n$$\n\\operatorname{Tr}(\\rho^{\\otimes n}N_i)=\\operatorname{Tr}(\\rho M_i)\n\\qquad\\text{for all }\\rho\\in D_1(M)\\text{ and }i\\in\\{1,2\\}.\n$$\nA POVM has positive semidefinite effects summing to $I_{H^{\\otimes n}}$. The same $N$ must work for all domain states. This target also rules out simulation on $D(M)$ as in Definition 3.2.10, since agreement on $D(M)$ implies agreement on $D_1(M)$.",
+      "title": "Arai’s question on finite-copy quantum simulation of advantage-quantum measurements"
+    },
+    "zh": {
+      "contribution": "冻结命题要求对每个 AQ 测量及每个自然数副本数，排除在所有迹一定义域状态上精确复现两个结果概率的同一个二结果 POVM。该更强的不可模拟性蕴含原论文定义域上的不可模拟性。",
+      "credit": "原题由 Hayato Arai 在 arXiv:2302.12361v1（2023 年 2 月 23 日）第 5.2 节主题 B 提出，定理 3.2.11 证明 BQ 情形。AQ 的形式化解答归于 TrureTuring 固定提交 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5。",
+      "motivation": "Arai 根据谱界分类二结果对偶算子值测量，并证明 BQ 测量的有限副本不可模拟性。主题 B 询问具有最小错误态判别优势的 AQ 测量是否也不可模拟。",
+      "statement": "设 $H=H_A\\otimes H_B$，其中 $H_A,H_B$ 为正维有限维复希尔伯特空间。$H$ 上的二结果对偶算子值测量（DOVM）$M=\\{M_1,M_2\\}$ 由两个厄米、块正的效应组成，并满足 $M_1+M_2=I_H$。块正指效应的二次型在每个乘积向量 $a\\otimes b$ 上均非负。\n\n如果至少一个结果 $i$ 满足\n$$\n\\lambda_{\\min}(M_i)<0,\\qquad\n1+\\lambda_{\\min}(M_i)<\\lambda_{\\max}(M_i)<1,\n$$\n则称 $M$ 为优势量子（AQ）测量。论文将 $D(M)$ 定义为对两个结果均满足 $\\operatorname{Tr}(\\rho M_i)\\ge 0$ 的半正定算子 $\\rho$ 的集合。记 $D_1(M)=\\{\\rho\\in D(M):\\operatorname{Tr}\\rho=1\\}$ 为其中的密度算子集合。\n\n是否每个 AQ DOVM 都无法用有限个副本模拟？形式化目标断言，对任意 AQ DOVM 和任意 $n\\in\\mathbb N$，在 $H^{\\otimes n}$ 上不存在二结果正算子值测量（POVM）$N=\\{N_1,N_2\\}$ 满足\n$$\n\\operatorname{Tr}(\\rho^{\\otimes n}N_i)=\\operatorname{Tr}(\\rho M_i)\n\\qquad\\text{对所有 }\\rho\\in D_1(M)\\text{ 和 }i\\in\\{1,2\\}.\n$$\nPOVM 的各效应均为半正定，且总和为 $I_{H^{\\otimes n}}$。所有定义域内的状态必须共用同一个 $N$。由于在 $D(M)$ 上成立的等式也在 $D_1(M)$ 上成立，该目标也排除了论文定义 3.2.10 中在整个 $D(M)$ 上的模拟。",
+      "title": "Arai 的优势量子测量有限副本模拟问题"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-215159-C6CF-AraiAdvantageQuantumNonSimulability",
+  "review_scope": {
+    "boundary_cases": "All strict spectral bounds are preserved. Dimension zero is excluded by the positivity hypotheses, dimension one is allowed, and n=0 uses the empty tensor product as in the fixed claim.",
+    "correspondence": {
+      "conclusion": "For every such measurement and every finite n there exists no binary POVM giving both probability equalities on all trace-one domain states.",
+      "correspondence": "The product orthonormal basis, complementary effects, real Hermitian trace pairings, finite spectral extrema and tensor-power matrix entries match the frozen manuscript and Lean definitions.",
+      "definitions": "Eq. (3.15) defines binary DOVMs using the separable cone, Definition 3.2.2 defines AQ, Definitions 3.2.8–3.2.10 define the domain and exact simulation, and Eq. (2.21) defines POVMs.",
+      "hypotheses": "Two finite positive local dimensions, Hermitian block-positive normalized binary effects, one AQ effect with all three strict bounds, and universal natural copy count.",
+      "reviewer": "site-review-MkYw28CygrGK5htqZdxRBIgswScmkOnBQoPvXqrVr58",
+      "scope": "The manuscript explicitly uses the trace-one part of the paper domain. Existence of a full-domain simulator implies existence of a trace-one-domain simulator, so proving the stronger impossibility answers the original AQ question.",
+      "source_statement": "§5.2 Theme B, printed p. 76 (PDF p. 81), lines 3458–3462, asks whether AQ measurements are non-simulable after proving BQ non-simulability in Theorem 3.2.11."
+    },
+    "dependencies": "The frozen target imports Mathlib and explicitly defines block positivity, spectral extrema, trace-one domain, copy state and POVM. The cited upstream result uses the registered corresponding declarations. Pinned elaboration and proof validation will be performed by the server and topic CI.",
+    "domains": "Matrices over complex numbers on Fin dA × Fin dB and Fin n → Fin dA × Fin dB represent the original and copy spaces. Domain states are positive semidefinite, trace-one, and have nonnegative outcome pairings.",
+    "nonvacuity": "Unit product states belong to the normalized domain. A concrete AQ DOVM in two-by-two dimensions is E = 3/4 times swap with complement I-E, having spectral extrema -3/4 and 3/4 and block-positive effects.",
+    "preparer": "site-publication-a15c8900482368733bb22640d4d12353a12218cd",
+    "reviewer": "site-review-MkYw28CygrGK5htqZdxRBIgswScmkOnBQoPvXqrVr58",
+    "source_sha256": "578ffdc71916bb5e27ad7113380efe96d401e7b5971b178a0c951f5860479ccc",
+    "target_digest": "c74db09616c504af0c5a72a7c52d2464783f884cc16a801aa3c098cfc3c64e4a"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Hayato Arai"
+    ],
+    "locator": "§5.2, “Open Problems”, Theme B, printed p. 76 (PDF p. 81), the paragraph ending “This is an open problem.”",
+    "path": "README.md",
+    "prior_credit": "Arai posed the AQ question in §5.2 and proved the BQ case in Theorem 3.2.11. The TrureTuring team proved the AQ statement using only trace-one domain states in D5.S3.Quantum.Measurement.AdvantageQuantumNonSimulability.result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+    "revision": "a15c8900482368733bb22640d4d12353a12218cd",
+    "sha256": "578ffdc71916bb5e27ad7113380efe96d401e7b5971b178a0c951f5860479ccc"
+  },
+  "source_digest": "578ffdc71916bb5e27ad7113380efe96d401e7b5971b178a0c951f5860479ccc",
+  "sources": {
+    "README.md": {
+      "sha256": "578ffdc71916bb5e27ad7113380efe96d401e7b5971b178a0c951f5860479ccc"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped BigOperators ComplexOrder\n\nnoncomputable def AraiAQ.binaryEffect {dA dB : ℕ}\n    (E : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (i : Fin 2) :\n    Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ :=\n  ![E, 1 - E] i\n\ndef AraiAQ.blockPositive {dA dB : ℕ}\n    (E : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) : Prop :=\n  ∀ (a : Fin dA → ℂ) (b : Fin dB → ℂ),\n    0 ≤ RCLike.re\n      (dotProduct (star (fun ij : Fin dA × Fin dB => a ij.1 * b ij.2))\n        (Matrix.mulVec E (fun ij : Fin dA × Fin dB => a ij.1 * b ij.2)))\n\ndef AraiAQ.IsDovm {dA dB : ℕ}\n    (E : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) : Prop :=\n  ∀ i, (AraiAQ.binaryEffect E i).IsHermitian ∧ AraiAQ.blockPositive (AraiAQ.binaryEffect E i)\n\nnoncomputable def AraiAQ.leastEigenvalue {ι : Type*} [Fintype ι] [DecidableEq ι]\n    {A : Matrix ι ι ℂ} (hA : A.IsHermitian) : ℝ :=\n  sInf (Set.range hA.eigenvalues)\n\nnoncomputable def AraiAQ.greatestEigenvalue {ι : Type*} [Fintype ι] [DecidableEq ι]\n    {A : Matrix ι ι ℂ} (hA : A.IsHermitian) : ℝ :=\n  sSup (Set.range hA.eigenvalues)\n\ndef AraiAQ.IsAdvantageQuantum {dA dB : ℕ}\n    (E : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (hE : AraiAQ.IsDovm E) : Prop :=\n  ∃ i, AraiAQ.leastEigenvalue (hE i).1 < 0 ∧\n    1 + AraiAQ.leastEigenvalue (hE i).1 < AraiAQ.greatestEigenvalue (hE i).1 ∧\n    AraiAQ.greatestEigenvalue (hE i).1 < 1\n\ndef AraiAQ.InMeasurementDomain {dA dB : ℕ}\n    (E ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) : Prop :=\n  ρ.PosSemidef ∧ trace ρ = 1 ∧ ∀ i, 0 ≤ (trace (ρ * AraiAQ.binaryEffect E i)).re\n\nnoncomputable def AraiAQ.copyState {ι : Type*} (n : ℕ) (ρ : Matrix ι ι ℂ) :\n    Matrix (Fin n → ι) (Fin n → ι) ℂ :=\n  fun x y => ∏ k : Fin n, ρ (x k) (y k)\n\ndef AraiAQ.IsPOVM {ι : Type} [Fintype ι] [DecidableEq ι]\n    (N : Fin 2 → Matrix ι ι ℂ) : Prop :=\n  (∀ i, (N i).PosSemidef) ∧ ∑ i, N i = 1\n\ndef AraiAQ.QuantumSimulable {dA dB : ℕ}\n    (E : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (n : ℕ) : Prop :=\n  ∃ N : Fin 2 → Matrix (Fin n → Fin dA × Fin dB) (Fin n → Fin dA × Fin dB) ℂ,\n    AraiAQ.IsPOVM N ∧ ∀ ρ, AraiAQ.InMeasurementDomain E ρ →\n      ∀ i, (trace (AraiAQ.copyState n ρ * N i)).re = (trace (ρ * AraiAQ.binaryEffect E i)).re\n\n/-- Arai's Theme B question on the trace-one part of the measurement domain. -/\ndef wishpool_target_prop : Prop :=\n  ∀ dA dB : ℕ, 1 ≤ dA → 1 ≤ dB → ∀ E : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ,\n    ∀ hE : AraiAQ.IsDovm E, AraiAQ.IsAdvantageQuantum E hE → ∀ n : ℕ, ¬ AraiAQ.QuantumSimulable E n\n",
+    "state": "preparing",
+    "target_digest": "c74db09616c504af0c5a72a7c52d2464783f884cc16a801aa3c098cfc3c64e4a"
+  },
+  "target_id": "proposition"
+}

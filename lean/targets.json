@@ -24,6 +24,30 @@
           "value": "Arai 已证明超量子（BQ）测量无法进行这种模拟。AQ 类在论文中的优势体现在最小错误态判别，本题问该类测量是否也无法用有限个副本精确模拟。"
         }
       },
+      "review": {
+        "boundary_cases": "All strict spectral bounds are preserved. Dimension zero is excluded by the positivity hypotheses, dimension one is allowed, and n=0 uses the empty tensor product as in the fixed claim.",
+        "correspondence": {
+          "conclusion": "For every such measurement and every finite n there exists no binary POVM giving both probability equalities on all trace-one domain states.",
+          "correspondence": "The product orthonormal basis, complementary effects, real Hermitian trace pairings, finite spectral extrema and tensor-power matrix entries match the frozen manuscript and Lean definitions.",
+          "definitions": "Eq. (3.15) defines binary DOVMs using the separable cone, Definition 3.2.2 defines AQ, Definitions 3.2.8–3.2.10 define the domain and exact simulation, and Eq. (2.21) defines POVMs.",
+          "hypotheses": "Two finite positive local dimensions, Hermitian block-positive normalized binary effects, one AQ effect with all three strict bounds, and universal natural copy count.",
+          "reviewer": "site-review-MkYw28CygrGK5htqZdxRBIgswScmkOnBQoPvXqrVr58",
+          "scope": "The manuscript explicitly uses the trace-one part of the paper domain. Existence of a full-domain simulator implies existence of a trace-one-domain simulator, so proving the stronger impossibility answers the original AQ question.",
+          "source_statement": "§5.2 Theme B, printed p. 76 (PDF p. 81), lines 3458–3462, asks whether AQ measurements are non-simulable after proving BQ non-simulability in Theorem 3.2.11."
+        },
+        "dependencies": "The frozen target imports Mathlib and explicitly defines block positivity, spectral extrema, trace-one domain, copy state and POVM. The cited upstream result uses the registered corresponding declarations. Pinned elaboration and proof validation will be performed by the server and topic CI.",
+        "domains": "Matrices over complex numbers on Fin dA × Fin dB and Fin n → Fin dA × Fin dB represent the original and copy spaces. Domain states are positive semidefinite, trace-one, and have nonnegative outcome pairings.",
+        "evidence": {
+          "audit_sha256": "733fb65a47353dc763ad0bc8a3ffe30eb2546a7b9eed12a5f37a6ecae3eda494",
+          "owner_pull_request": 1,
+          "proposal_sha256": "7f41f284b307a8e947224a37113c9862bf6b18876dd4b425d9d97f6595d69633"
+        },
+        "nonvacuity": "Unit product states belong to the normalized domain. A concrete AQ DOVM in two-by-two dimensions is E = 3/4 times swap with complement I-E, having spectral extrema -3/4 and 3/4 and block-positive effects.",
+        "preparer": "site-publication-a15c8900482368733bb22640d4d12353a12218cd",
+        "reviewer": "site-review-MkYw28CygrGK5htqZdxRBIgswScmkOnBQoPvXqrVr58",
+        "source_sha256": "578ffdc71916bb5e27ad7113380efe96d401e7b5971b178a0c951f5860479ccc",
+        "target_digest": "c74db09616c504af0c5a72a7c52d2464783f884cc16a801aa3c098cfc3c64e4a"
+      },
       "source": {
         "authors": [
           "Hayato Arai"
@@ -34,7 +58,7 @@
         "revision": "a15c8900482368733bb22640d4d12353a12218cd",
         "sha256": "578ffdc71916bb5e27ad7113380efe96d401e7b5971b178a0c951f5860479ccc"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "c74db09616c504af0c5a72a7c52d2464783f884cc16a801aa3c098cfc3c64e4a"
     }
   }
